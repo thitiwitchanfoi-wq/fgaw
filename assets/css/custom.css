@@ -1,0 +1,574 @@
+:root{
+  --brand-green: #1e8f4a;
+  --bg-light: #ffffff;
+  --bg-surface: #f8faf8;
+  --bg-dark: #000000; /* pure black per request */
+  --card-dark: #0b0b0b; /* slightly off-black for surfaces */
+  --text-dark: #0b2a13;
+  --text-light: #e6eef0;
+  --muted-light: #9fb3ad;
+}
+/* Base font and transitions */
+body{
+  font-family: 'Kanit', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  transition: background-color .18s ease, color .18s ease;
+}
+
+/* Light surface (cards, panels) */
+.card, .table thead th, .navbar, .modal-content{
+  background: var(--bg-surface);
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+/* Dark mode */
+.dark-mode{
+  background: var(--bg-dark) !important;
+  color: #ffffff !important; /* make main text white in dark mode */
+}
+.dark-mode .card{ background: var(--card-dark); border-color: rgba(255,255,255,0.04) }
+.dark-mode .navbar{ background: #000000 }
+.dark-mode .table thead th{ background: #000000; color:#ffffff }
+.dark-mode .list-group-item { background: transparent; border-color: rgba(255,255,255,0.03); }
+.dark-mode .card-header { background: transparent; }
+.dark-mode .table td, .dark-mode .table th { color: #ffffff; }
+.dark-mode a, .dark-mode a.text-decoration-none { color: #ffffff; }
+.dark-mode h1, .dark-mode h2, .dark-mode h3, .dark-mode h4, .dark-mode h5, .dark-mode h6 { color: #ffffff; }
+.dark-mode .list-group-item, .dark-mode .card-header, .dark-mode .card-body, .dark-mode .modal-content { color: #ffffff; }
+.dark-mode .text-muted, .dark-mode .small { color: var(--muted-light) !important; }
+
+/* Override Bootstrap utility classes that force dark text so they become readable in dark mode */
+.dark-mode .text-dark,
+.dark-mode .fw-semibold,
+.dark-mode .text-primary,
+.dark-mode .text-body {
+  color: #ffffff !important;
+}
+
+/* Ensure table rows and headers inherit white text in dark mode */
+.dark-mode table, .dark-mode thead, .dark-mode tbody, .dark-mode th, .dark-mode td {
+  color: #ffffff !important;
+}
+
+/* Fix Bootstrap's .table-light used on the latest-sales table header */
+.dark-mode .table-light,
+.dark-mode thead.table-light,
+.dark-mode thead.table-light th {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Ensure table rows have subtle borders on black */
+.dark-mode .table thead th,
+.dark-mode .table tbody td {
+  border-color: rgba(255,255,255,0.04) !important;
+}
+
+/* Specific tweaks for the recent/latest sales table */
+.dark-mode .latest-sales thead {
+  background: transparent !important;
+}
+.dark-mode .latest-sales thead th {
+  color: #ffffff !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+}
+.dark-mode .latest-sales tbody td {
+  color: #ffffff !important;
+  border-top: 1px solid rgba(255,255,255,0.03) !important;
+}
+.dark-mode .latest-sales .text-muted { color: var(--muted-light) !important; }
+
+/* Make all major block surfaces pure black in dark mode */
+.dark-mode .card,
+.dark-mode .card-header,
+.dark-mode .card-body,
+.dark-mode .list-group,
+.dark-mode .list-group-item,
+.dark-mode .table,
+.dark-mode .table-responsive,
+.dark-mode .table thead,
+.dark-mode .table tbody,
+.dark-mode .modal-content,
+.dark-mode .navbar,
+.dark-mode .container,
+.dark-mode .card + .card {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.04) !important;
+}
+
+/* Keep form controls readable but match dark surface */
+.dark-mode .form-control {
+  background: #0b0b0b !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Tweak modal dialog background and footer */
+.dark-mode .modal-dialog { color: #ffffff; }
+.dark-mode .modal-footer, .dark-mode .modal-header { background: transparent; }
+
+/* Stronger override for the specific latest-sales card header/body */
+.dark-mode .latest-sales-card,
+.dark-mode .latest-sales-card .card-body,
+.dark-mode .latest-sales-card .card-header {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.05) !important;
+}
+.dark-mode .latest-sales-card .card-header { border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
+.dark-mode .latest-sales-card .card-body { padding: 0 !important; }
+
+/* Ensure any .table-light inside the latest-sales-card is overridden */
+.dark-mode .latest-sales-card .table-light,
+.dark-mode .latest-sales-card thead.table-light,
+.dark-mode .latest-sales-card thead.table-light th {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Navbar brand uses brand green */
+.navbar-brand{ font-weight:700 }
+.btn-success{ background:var(--brand-green); border-color:var(--brand-green) }
+.badge.bg-success{ background:var(--brand-green) }
+
+/* Make the dark toggle visible on both modes */
+#darkToggle.btn-outline-dark { border-color: rgba(0,0,0,0.15); }
+#darkToggle.btn-outline-light { border-color: rgba(255,255,255,0.15); }
+
+.navbar-brand{ font-weight:700 }
+.btn-success{ background:var(--brand-green); border-color:var(--brand-green) }
+.badge.bg-success{ background:var(--brand-green) }
+
+/* Add spacing between list items so they aren't touching */
+.list-group-item + .list-group-item { margin-top: 0.5rem; }
+
+/* Small gap between stacked cards */
+.card + .card { margin-top: 1rem; }
+
+/* Responsive tweaks for small/mobile screens (e.g. iPhone XR) */
+@media (max-width: 480px) {
+  .container { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .card { margin-bottom: 0.75rem; }
+  .card .card-header { font-size: 1rem; padding: .5rem .75rem; }
+  .form-control { font-size: .95rem; }
+  .btn { font-size: .95rem; padding: .35rem .6rem; }
+  .p-3.d-flex { flex-wrap: wrap; gap: .5rem; }
+  .p-3.d-flex .form-control { min-width: 140px; }
+  .list-group-item { padding: .5rem; }
+  .table-sm td, .table-sm th { font-size: .85rem; padding: .25rem .4rem; }
+  .modal-dialog { max-width: 95%; margin: 0.5rem; }
+  .modal-content { border-radius: .5rem; }
+  .me-auto { margin-bottom: .25rem; }
+  .card-body .text-end { text-align: right; }
+  /* Make action buttons full width on very small screens */
+  .btn-sm { padding: .4rem .5rem; }
+}
+
+/* Minor helpers */
+.text-strong { font-weight:600; }
+
+/* Confirm Modal Styles */
+.confirm-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+}
+
+.confirm-modal.show {
+  display: block;
+}
+
+.confirm-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.confirm-dialog {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  min-width: 320px;
+  max-width: 90%;
+  z-index: 10000;
+  animation: modalSlideIn 0.2s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -45%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.confirm-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.confirm-body {
+  padding: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.confirm-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.dark-mode .confirm-dialog {
+  background: #0b0b0b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode .confirm-header,
+.dark-mode .confirm-body {
+  color: #ffffff;
+}
+
+.dark-mode .confirm-header {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode .confirm-footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Smooth Transitions for Better UX */
+.card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dark-mode .card:hover {
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.05);
+}
+
+/* Button transitions */
+.btn {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dark-mode .btn:hover {
+  box-shadow: 0 4px 8px rgba(255, 255, 255, 0.1);
+}
+
+/* List item hover effects */
+.list-group-item {
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.list-group-item:hover {
+  background: rgba(0, 0, 0, 0.02);
+  transform: translateX(4px);
+}
+
+.dark-mode .list-group-item:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Table row hover */
+.table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background: rgba(0, 0, 0, 0.02);
+  transform: scale(1.002);
+}
+
+.dark-mode .table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Form input transitions */
+.form-control, .form-select {
+  transition: all 0.25s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(30, 143, 74, 0.15);
+}
+
+.dark-mode .form-control:focus, .dark-mode .form-select:focus {
+  box-shadow: 0 4px 12px rgba(30, 143, 74, 0.25);
+}
+
+/* Link hover effects */
+a {
+  transition: all 0.2s ease;
+}
+
+a:hover {
+  color: var(--brand-green) !important;
+  transform: translateX(2px);
+}
+
+.dark-mode a:hover {
+  color: #2ecc71 !important;
+}
+
+/* Navbar transitions */
+.navbar {
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Alert animations */
+.alert {
+  animation: slideInDown 0.3s ease-out;
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Page content fade in */
+.page-content {
+  animation: fadeIn 0.4s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Button group smooth transitions */
+.btn-group .btn {
+  transition: all 0.2s ease;
+}
+
+/* Badge transitions */
+.badge {
+  transition: all 0.2s ease;
+}
+
+.badge:hover {
+  transform: scale(1.05);
+}
+
+/* Card header transitions */
+.card-header {
+  transition: all 0.3s ease;
+}
+
+/* Smooth modal backdrop */
+.confirm-overlay {
+  transition: opacity 0.25s ease;
+}
+
+.confirm-modal.show .confirm-overlay {
+  animation: fadeInOverlay 0.25s ease-out;
+}
+
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Floating Notification Styles */
+.floating-notification {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 16px 32px;
+  border-radius: 50px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+  z-index: 10001;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.floating-notification.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.floating-notification.success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  box-shadow: 0 8px 24px rgba(56, 239, 125, 0.4);
+}
+
+.floating-notification.danger {
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+  box-shadow: 0 8px 24px rgba(235, 51, 73, 0.4);
+}
+
+.floating-notification.warning {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  box-shadow: 0 8px 24px rgba(245, 87, 108, 0.4);
+}
+
+.dark-mode .floating-notification {
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.6);
+}
+
+.dark-mode .floating-notification.success {
+  box-shadow: 0 8px 32px rgba(56, 239, 125, 0.5);
+}
+
+.dark-mode .floating-notification.danger {
+  box-shadow: 0 8px 32px rgba(235, 51, 73, 0.5);
+}
+
+/* Bounce Animation for Text */
+@keyframes bounceText {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateY(-8px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateY(0);
+  }
+}
+
+.floating-notification.show span {
+  display: inline-block;
+  animation: bounceText 1.2s ease;
+}
+
+/* Stagger effect for each character */
+.floating-notification span.char {
+  display: inline-block;
+  animation: bounceChar 0.6s ease;
+}
+
+@keyframes bounceChar {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Item Icon Styles (1:1 Square) */
+.item-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  display: inline-block;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.item-icon:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.dark-mode .item-icon {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.item-icon-placeholder {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  font-size: 20px;
+  transition: all 0.3s ease;
+}
+
+.dark-mode .item-icon-placeholder {
+  background: linear-gradient(135deg, #434343 0%, #000000 100%);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.item-icon-placeholder:hover {
+  transform: scale(1.1);
+}
+
+/* Image Preview in Forms */
+#categoryImagePreview img,
+#productImagePreview img {
+  border-radius: 12px;
+  border: 3px solid #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  animation: fadeIn 0.3s ease;
+}
+
+.dark-mode #categoryImagePreview img,
+.dark-mode #productImagePreview img {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}

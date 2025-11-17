@@ -1,99 +1,328 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        
-        .container {
-            text-align: center;
-            padding: 3rem;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            animation: fadeIn 0.8s ease-in;
-        }
-        
-        h1 {
-            font-size: 4rem;
-            color: #667eea;
-            margin-bottom: 1rem;
-            animation: slideDown 0.6s ease-out;
-        }
-        
-        p {
-            font-size: 1.5rem;
-            color: #555;
-            animation: slideUp 0.6s ease-out;
-        }
-        
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.8);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-        
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 3rem;
-            }
-            
-            p {
-                font-size: 1.2rem;
-            }
-            
-            .container {
-                padding: 2rem;
-            }
-        }
-    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>บันทึกการขาย</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="assets/css/custom.css" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <h1>Hello! 👋</h1>
-        <p>สวัสดี ยินดีต้อนรับ</p>
+<nav class="navbar navbar-expand-lg" id="mainNav">
+  <div class="container-fluid">
+    <a class="navbar-brand text-success" href="#" onclick="showPage('home')">ระบบบันทึกการขาย</a>
+    <div class="d-flex">
+      <button id="darkToggle" class="btn btn-outline-dark me-2">Dark</button>
     </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div id="categoriesPage" class="page-content" style="display:none;">
+    <div class="row">
+      <div class="col-12">
+        <div class="card mb-3">
+          <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+              <span>จัดการหมวดหมู่</span>
+              <button onclick="showPage('home')" class="btn btn-sm btn-light">กลับ</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="categoryAlert" class="alert d-none"></div>
+            
+            <form id="addCategoryForm" class="mb-4">
+              <input type="hidden" id="editCategoryId" value="">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label" id="categoryFormLabel">ชื่อหมวดหมู่ใหม่</label>
+                  <input type="text" id="categoryName" class="form-control" placeholder="ชื่อหมวดหมู่" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">รูปภาพ (ไม่บังคับ)</label>
+                  <input type="file" id="categoryImage" class="form-control" accept="image/*">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                  <button type="submit" class="btn btn-success w-100" id="categorySubmitBtn">เพิ่ม</button>
+                </div>
+              </div>
+              <div id="categoryImagePreview" class="mt-2" style="display:none;">
+                <img src="" alt="Preview" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;">
+                <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeCategoryImage()">ลบรูป</button>
+              </div>
+              <div class="mt-2" id="categoryCancelBtn" style="display:none;">
+                <button type="button" class="btn btn-secondary" onclick="cancelEditCategory()">ยกเลิกการแก้ไข</button>
+              </div>
+            </form>
+
+            <h6>หมวดหมู่ทั้งหมด</h6>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>รูป</th>
+                    <th>ชื่อหมวดหมู่</th>
+                    <th class="text-end">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="categoriesTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="productsPage" class="page-content" style="display:none;">
+    <div class="row">
+      <div class="col-12">
+        <div class="card mb-3">
+          <div class="card-header bg-info text-white">
+            <div class="d-flex justify-content-between align-items-center">
+              <span>จัดการชื่อสินค้า</span>
+              <button onclick="showPage('home')" class="btn btn-sm btn-light">กลับ</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="productAlert" class="alert d-none"></div>
+            
+            <form id="addProductForm" class="mb-4">
+              <input type="hidden" id="editProductId" value="">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label" id="productFormLabel">ชื่อสินค้าใหม่</label>
+                  <input type="text" id="productName" class="form-control" placeholder="ชื่อสินค้า" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">รูปภาพ (ไม่บังคับ)</label>
+                  <input type="file" id="productImage" class="form-control" accept="image/*">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                  <button type="submit" class="btn btn-success w-100" id="productSubmitBtn">เพิ่ม</button>
+                </div>
+              </div>
+              <div id="productImagePreview" class="mt-2" style="display:none;">
+                <img src="" alt="Preview" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;">
+                <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeProductImage()">ลบรูป</button>
+              </div>
+              <div class="mt-2" id="productCancelBtn" style="display:none;">
+                <button type="button" class="btn btn-secondary" onclick="cancelEditProduct()">ยกเลิกการแก้ไข</button>
+              </div>
+            </form>
+
+            <h6>สินค้าทั้งหมด</h6>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>รูป</th>
+                    <th>ชื่อสินค้า</th>
+                    <th class="text-end">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="homePage" class="page-content">
+    <div class="row">
+      <div class="col-lg-6">
+        <div id="detailCard" class="card mb-3" style="display:none;">
+          <div class="card-header" id="detailTitle"></div>
+          <div class="card-body">
+            <div id="detailSummary" class="mb-2"></div>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr><th>#</th><th>วันที่</th><th>รายการ</th><th class="text-end">ยอด</th><th class="text-end">กำไร</th></tr>
+                </thead>
+                <tbody id="detailTableBody">
+                </tbody>
+              </table>
+            </div>
+            <button onclick="closeDetail()" class="btn btn-sm btn-secondary mt-2">กลับ</button>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header bg-success text-white" id="formTitle">เพิ่มบันทึกการขาย</div>
+          <div class="card-body">
+            <div id="formAlert" class="alert d-none"></div>
+            <form id="saleForm">
+              <input type="hidden" id="editSaleId" value="">
+              <div class="mb-2">
+                <label class="form-label">วันที่</label>
+                <input type="date" id="saleDate" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">หมวดหมู่</label>
+                <select id="categoryId" class="form-select">
+                  <option value="">-- เลือกหมวดหมู่ --</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">สินค้า / รายการ</label>
+                <select id="saleItem" class="form-select" required>
+                  <option value="">-- เลือกสินค้า --</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">จำนวนเงิน (บาท)</label>
+                <input type="number" step="0.01" id="saleAmount" class="form-control" placeholder="0.00" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">ยอดกำไร (บาท)</label>
+                <input type="number" step="0.01" id="saleProfit" class="form-control" placeholder="0.00" required>
+              </div>
+              <button type="submit" class="btn btn-success" id="submitBtn">บันทึก</button>
+              <button type="button" class="btn btn-secondary ms-2" id="cancelBtn" style="display:none;" onclick="cancelEdit()">ยกเลิก</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card latest-sales-card">
+          <div class="card-header">รายการขายล่าสุด</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 latest-sales">
+                <thead class="table-light">
+                  <tr><th>#</th><th>วันที่</th><th>รายการ</th><th class="text-end">ยอด</th><th class="text-end">กำไร</th><th class="text-center">จัดการ</th></tr>
+                </thead>
+                <tbody id="latestSalesBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div id="grandTotalCard" class="card mb-3 border-primary" style="display:none;">
+          <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+              <span>ผลสรุปรวมทั้งหมด</span>
+              <button onclick="closeGrandTotal()" class="btn btn-sm btn-light">ปิด</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="text-center mb-3">
+              <h2 class="display-4 text-primary mb-0" id="gtSales">0.00</h2>
+              <p class="text-muted">ยอดรวมทั้งหมด (บาท)</p>
+            </div>
+            <div class="row text-center">
+              <div class="col-6 mb-3">
+                <div class="border rounded p-3">
+                  <h4 class="text-success mb-0" id="gtProfit">0.00</h4>
+                  <small class="text-muted">กำไรรวม (บาท)</small>
+                </div>
+              </div>
+              <div class="col-6 mb-3">
+                <div class="border rounded p-3">
+                  <h4 class="text-warning mb-0" id="gtCost">0.00</h4>
+                  <small class="text-muted">เฉพาะทุน (บาท)</small>
+                </div>
+              </div>
+            </div>
+            <div class="text-center mb-3">
+              <p class="mb-0"><small class="text-muted">จำนวนรายการทั้งหมด: <span id="gtRecords">0</span> รายการ</small></p>
+            </div>
+            <hr>
+            <h6 class="text-muted mb-3">รายละเอียดตามวัน</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>วันที่</th>
+                    <th class="text-end">ยอดรวม</th>
+                    <th class="text-end">กำไร</th>
+                    <th class="text-end">ทุน</th>
+                  </tr>
+                </thead>
+                <tbody id="allDailySummaryBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <span>สรุปยอดต่อวัน (ล่าสุด)</span>
+              <div class="d-flex gap-2">
+                <button onclick="showPage('products')" class="btn btn-sm btn-outline-info">จัดการชื่อสินค้า</button>
+                <button onclick="showPage('categories')" class="btn btn-sm btn-outline-primary">จัดการหมวดหมู่</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="p-3">
+              <div class="mb-2">
+                <label class="form-label small">กรองตามหมวดหมู่</label>
+                <select class="form-select form-select-sm" id="filterCategory" onchange="filterByCategory()">
+                  <option value="">ทุกหมวดหมู่</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2 align-items-center flex-wrap">
+                <form id="viewDayForm" class="d-flex gap-2 mb-0">
+                  <input type="date" id="viewDate" class="form-control form-control-sm">
+                  <button type="submit" class="btn btn-sm btn-primary">ดู</button>
+                </form>
+                <button onclick="showGrandTotal()" class="btn btn-sm btn-success">ดูผลสรุปรวม</button>
+              </div>
+            </div>
+            <ul class="list-group list-group-flush" id="dailySummaryList">
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">สรุปยอดต่อเดือน</div>
+          <div class="card-body p-0">
+            <div class="p-3">
+              <form id="viewMonthForm" class="d-flex gap-2 mb-2">
+                <input type="month" id="viewMonth" class="form-control form-control-sm">
+                <button type="submit" class="btn btn-sm btn-primary">ดู</button>
+              </form>
+            </div>
+            <ul class="list-group list-group-flush" id="monthlySummaryList">
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="floatingNotification" class="floating-notification">
+  <span id="notificationText"></span>
+</div>
+
+<div id="confirmModal" class="confirm-modal">
+  <div class="confirm-overlay"></div>
+  <div class="confirm-dialog">
+    <div class="confirm-header">ยืนยันการลบ</div>
+    <div class="confirm-body" id="confirmMessage">คุณแน่ใจที่จะลบรายการนี้หรือไม่?</div>
+    <div class="confirm-footer">
+      <button class="btn btn-secondary" id="confirmCancel">ยกเลิก</button>
+      <button class="btn btn-danger" id="confirmOk">ตกลง</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/app.js"></script>
+
 </body>
 </html>
