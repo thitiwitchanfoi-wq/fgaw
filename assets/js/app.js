@@ -288,6 +288,11 @@ function renderProductOptions() {
   select.value = currentValue;
 }
 
+function getProductImage(productName) {
+  const product = products.find(p => p.name === productName);
+  return product && product.image ? product.image : null;
+}
+
 function getFilteredSales() {
   if (!currentFilter.categoryId) {
     return sales;
@@ -344,11 +349,21 @@ function renderLatestSales() {
     .slice(0, 50);
   
   latest.forEach(s => {
+    const productImage = getProductImage(s.item);
+    const imgHtml = productImage 
+      ? `<img src="${productImage}" class="item-icon" alt="${s.item}">` 
+      : '<div class="item-icon-placeholder">🛍️</div>';
+    
     const row = `
       <tr>
         <td>${s.id}</td>
         <td>${formatDate(s.sale_date)}</td>
-        <td>${s.item}</td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${imgHtml}
+            <span>${s.item}</span>
+          </div>
+        </td>
         <td class="text-end">${formatNumber(s.amount)}</td>
         <td class="text-end text-muted">${formatNumber(s.profit)}</td>
         <td class="text-center">
@@ -374,11 +389,23 @@ function renderDailySummary() {
     const tp = parseFloat(d.total_profit || 0);
     const cost = ts - tp;
     
+    const daySales = sales.filter(s => s.sale_date === d.sale_date);
+    const uniqueProducts = [...new Set(daySales.map(s => s.item))];
+    const productImages = uniqueProducts
+      .map(productName => {
+        const img = getProductImage(productName);
+        return img ? `<img src="${img}" class="item-icon-small" alt="${productName}" title="${productName}">` : '';
+      })
+      .filter(img => img)
+      .slice(0, 5)
+      .join('');
+    
     const item = `
       <li class="list-group-item d-flex justify-content-between align-items-center">
         <div class="me-auto">
           <a href="#" onclick="viewDayDetail('${d.sale_date}'); return false;" class="text-decoration-none fw-semibold text-dark">${formatDate(d.sale_date)}</a>
           <div class="small text-muted">${d.sale_date}</div>
+          ${productImages ? `<div class="mt-1 d-flex gap-1">${productImages}</div>` : ''}
         </div>
         <div class="text-end">
           <div>รวม ${formatNumber(ts)}</div>
