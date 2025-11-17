@@ -782,11 +782,21 @@ function viewDayDetail(date) {
   if (tbody) {
     tbody.innerHTML = '';
     daySales.forEach(s => {
+      const productImage = getProductImage(s.item);
+      const imgHtml = productImage 
+        ? `<img src="${productImage}" class="item-icon" alt="${s.item}">` 
+        : '<div class="item-icon-placeholder">🛍️</div>';
+      
       tbody.innerHTML += `
         <tr>
           <td>${s.id}</td>
           <td>${formatDate(s.sale_date)}</td>
-          <td>${s.item}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${imgHtml}
+              <span>${s.item}</span>
+            </div>
+          </td>
           <td class="text-end">${formatNumber(s.amount)}</td>
           <td class="text-end">${formatNumber(s.profit)}</td>
         </tr>
@@ -826,11 +836,21 @@ function viewMonthDetail(month) {
   if (tbody) {
     tbody.innerHTML = '';
     monthSales.forEach(s => {
+      const productImage = getProductImage(s.item);
+      const imgHtml = productImage 
+        ? `<img src="${productImage}" class="item-icon" alt="${s.item}">` 
+        : '<div class="item-icon-placeholder">🛍️</div>';
+      
       tbody.innerHTML += `
         <tr>
           <td>${s.id}</td>
           <td>${formatDate(s.sale_date)}</td>
-          <td>${s.item}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${imgHtml}
+              <span>${s.item}</span>
+            </div>
+          </td>
           <td class="text-end">${formatNumber(s.amount)}</td>
           <td class="text-end">${formatNumber(s.profit)}</td>
         </tr>
