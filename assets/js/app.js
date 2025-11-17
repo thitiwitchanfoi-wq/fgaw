@@ -61,15 +61,36 @@ function initData() {
 }
 
 function saveSales() {
-  localStorage.setItem('sales', JSON.stringify(sales));
+  try {
+    localStorage.setItem('sales', JSON.stringify(sales));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError') {
+      showAlert('formAlert', 'พื้นที่จัดเก็บเต็ม ไม่สามารถบันทึกข้อมูลได้', 'error');
+    }
+    throw e;
+  }
 }
 
 function saveCategories() {
-  localStorage.setItem('categories', JSON.stringify(categories));
+  try {
+    localStorage.setItem('categories', JSON.stringify(categories));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError') {
+      showAlert('categoryAlert', 'พื้นที่จัดเก็บเต็ม กรุณาลบรูปภาพบางส่วนหรือลดขนาดรูปภาพ', 'error');
+    }
+    throw e;
+  }
 }
 
 function saveProducts() {
-  localStorage.setItem('products', JSON.stringify(products));
+  try {
+    localStorage.setItem('products', JSON.stringify(products));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError') {
+      showAlert('productAlert', 'พื้นที่จัดเก็บเต็ม กรุณาลบรูปภาพบางส่วนหรือลดขนาดรูปภาพ', 'error');
+    }
+    throw e;
+  }
 }
 
 function formatDate(dateStr) {
@@ -410,11 +431,17 @@ function renderAll() {
 
 function addCategory(name, image) {
   const maxId = categories.length > 0 ? Math.max(...categories.map(c => c.id)) : 0;
-  categories.push({ id: maxId + 1, name, image: image || '' });
-  saveCategories();
-  renderCategories();
-  renderCategoryOptions();
-  showAlert('categoryAlert', 'เพิ่มหมวดหมู่สำเร็จ', 'success');
+  const newCategory = { id: maxId + 1, name, image: image || '' };
+  categories.push(newCategory);
+  try {
+    saveCategories();
+    renderCategories();
+    renderCategoryOptions();
+    showAlert('categoryAlert', 'เพิ่มหมวดหมู่สำเร็จ', 'success');
+  } catch (e) {
+    categories.pop();
+    renderCategories();
+  }
 }
 
 let editingCategoryImage = null;
@@ -468,11 +495,17 @@ function removeCategoryImage() {
 function updateCategory(id, name, image) {
   const index = categories.findIndex(c => c.id === id);
   if (index !== -1) {
+    const oldCategory = { ...categories[index] };
     categories[index] = { id, name, image: image || '' };
-    saveCategories();
-    renderCategories();
-    renderCategoryOptions();
-    showAlert('categoryAlert', 'แก้ไขหมวดหมู่สำเร็จ', 'success');
+    try {
+      saveCategories();
+      renderCategories();
+      renderCategoryOptions();
+      showAlert('categoryAlert', 'แก้ไขหมวดหมู่สำเร็จ', 'success');
+    } catch (e) {
+      categories[index] = oldCategory;
+      renderCategories();
+    }
   }
 }
 
@@ -496,11 +529,17 @@ function deleteCategory(id) {
 
 function addProduct(name, image) {
   const maxId = products.length > 0 ? Math.max(...products.map(p => p.id)) : 0;
-  products.push({ id: maxId + 1, name, image: image || '' });
-  saveProducts();
-  renderProducts();
-  renderProductOptions();
-  showAlert('productAlert', 'เพิ่มสินค้าสำเร็จ', 'success');
+  const newProduct = { id: maxId + 1, name, image: image || '' };
+  products.push(newProduct);
+  try {
+    saveProducts();
+    renderProducts();
+    renderProductOptions();
+    showAlert('productAlert', 'เพิ่มสินค้าสำเร็จ', 'success');
+  } catch (e) {
+    products.pop();
+    renderProducts();
+  }
 }
 
 function readImageFile(file, callback) {
@@ -509,10 +548,46 @@ function readImageFile(file, callback) {
     return;
   }
   
+  const maxWidth = 400;
+  const maxHeight = 400;
+  const quality = 0.7;
+  
+  const img = new Image();
   const reader = new FileReader();
+  
   reader.onload = function(e) {
-    callback(e.target.result);
+    img.src = e.target.result;
   };
+  
+  img.onload = function() {
+    let width = img.width;
+    let height = img.height;
+    
+    if (width > maxWidth || height > maxHeight) {
+      if (width > height) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      } else {
+        width = Math.round((width * maxHeight) / height);
+        height = maxHeight;
+      }
+    }
+    
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+    
+    const compressedData = canvas.toDataURL('image/jpeg', quality);
+    callback(compressedData);
+  };
+  
+  img.onerror = function() {
+    callback(null);
+  };
+  
   reader.readAsDataURL(file);
 }
 
@@ -567,11 +642,17 @@ function removeProductImage() {
 function updateProduct(id, name, image) {
   const index = products.findIndex(p => p.id === id);
   if (index !== -1) {
+    const oldProduct = { ...products[index] };
     products[index] = { id, name, image: image || '' };
-    saveProducts();
-    renderProducts();
-    renderProductOptions();
-    showAlert('productAlert', 'แก้ไขสินค้าสำเร็จ', 'success');
+    try {
+      saveProducts();
+      renderProducts();
+      renderProductOptions();
+      showAlert('productAlert', 'แก้ไขสินค้าสำเร็จ', 'success');
+    } catch (e) {
+      products[index] = oldProduct;
+      renderProducts();
+    }
   }
 }
 
